@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Резервные копии{% endblock %}
+{% block content %}
+<h1 class="page-title">Резервное копирование и восстановление</h1>
+<p class="subtitle">Многоуровневое копирование (полное и инкрементальное) с проверкой целостности по контрольным суммам.</p>
+
+<div class="panel" style="display:flex;gap:10px">
+  <form method="post" action="{{ url_for('admin.backup_full') }}">
+    <button class="btn btn-green" type="submit">Полная резервная копия</button>
+  </form>
+  <form method="post" action="{{ url_for('admin.backup_incremental') }}">
+    <button class="btn" type="submit">Инкрементальная копия</button>
+  </form>
+</div>
+
+<div class="panel">
+  <h2>Существующие копии</h2>
+  {% if backups %}
+  <table>
+    <tr><th>ID</th><th>Тип</th><th>Путь</th><th>Объём</th><th>Контрольная сумма</th><th>Создана</th><th>Статус</th><th>Действия</th></tr>
+    {% for b in backups %}
+    <tr>
+      <td>{{ b.id }}</td><td><span class="pill">{{ 'Полная' if b.backup_type=='full' else 'Инкремент' }}</span></td>
+      <td><code style="font-size:12px">{{ b.path }}</code></td>
+      <td>{{ human_size(b.size_bytes) }}</td>
+      <td><code style="font-size:11px">{{ (b.checksum or '')[:16] }}…</code></td>
+      <td>{{ b.created_at.strftime('%d.%m.%Y %H:%M') if b.created_at else '' }}</td>
+      <td><span class="badge badge-active">{{ b.status }}</span></td>
+      <td>
+        <div style="display:flex;gap:4px">
+          <form method="post" action="{{ url_for('admin.backup_verify', bid=b.id) }}"><button class="btn btn-sm btn-ghost" type="submit">Проверить</button></form>
+          <form method="post" action="{{ url_for('admin.backup_restore', bid=b.id) }}" onsubmit="return confirm('Восстановить данные из копии?')"><button class="btn btn-sm" type="submit">Восстановить</button></form>
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<div class="empty">Резервные копии ещё не созданы.</div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{% if is_new %}Новый объект{% else %}Редактирование{% endif %}{% endblock %}
+{% block content %}
+<h1 class="page-title">{% if is_new %}Добавление объекта{% else %}Редактирование объекта{% endif %}</h1>
+<div class="panel" style="max-width:640px">
+  <form class="form" method="post">
+    <p><label>Наименование *</label><input name="name" value="{{ obj.name if obj else '' }}" required></p>
+    <p><label>Категория</label>
+      <select name="category">
+        {% for c in categories %}
+        <option value="{{ c }}" {% if obj and obj.category==c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    <p><label>Тип файла (расширение)</label><input name="file_type" value="{{ obj.file_type if obj else '' }}"></p>
+    <p><label>Кодек</label><input name="codec" value="{{ obj.codec if obj else '' }}"></p>
+    <p><label>Объём (байт) *</label><input name="size_bytes" type="number" value="{{ obj.size_bytes if obj else 0 }}" required></p>
+    {% if users %}
+    <p><label>Владелец</label>
+      <select name="owner_id">
+        <option value="">—</option>
+        {% for u in users %}
+        <option value="{{ u.id }}" {% if obj and obj.owner_id==u.id %}selected{% endif %}>{{ u.full_name }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    {% endif %}
+    <p><label>Описание</label><textarea name="description" rows="3">{{ obj.description if obj else '' }}</textarea></p>
+    <p>
+      <button class="btn btn-green" type="submit">Сохранить</button>
+      <a class="btn btn-ghost" href="{{ url_for('data.catalog') }}">Отмена</a>
+    </p>
+  </form>
+</div>
+{% endblock %}

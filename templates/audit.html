@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Журнал изменений{% endblock %}
+{% block content %}
+<h1 class="page-title">Журнал изменений и доступа</h1>
+<p class="subtitle">Все операции изменения данных фиксируются с указанием пользователя, времени и характера изменения (для аудитора — только просмотр).</p>
+
+<div class="panel">
+  {% if logs %}
+  <table class="metric-table">
+    <tr><th>Время</th><th>Пользователь</th><th>Действие</th><th>Сущность</th><th>Детали</th></tr>
+    {% for l in logs %}
+    <tr>
+      <td>{{ l.created_at.strftime('%d.%m.%Y %H:%M:%S') if l.created_at else '' }}</td>
+      <td>{{ l.username }}</td>
+      <td>{{ l.action }}</td>
+      <td>{{ l.entity }}#{{ l.entity_id }}</td>
+      <td>{{ l.detail }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<div class="empty">Записей журнала нет.</div>{% endif %}
+</div>
+{% endblock %}

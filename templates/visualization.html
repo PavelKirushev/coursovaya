@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Аналитика и визуализация{% endblock %}
+{% block content %}
+<h1 class="page-title">Статистика и визуализация</h1>
+<p class="subtitle">Диаграммы построены на основе текущего состояния медиаархива (matplotlib).</p>
+
+<div class="chart-grid">
+  {% for name, title in [('categories','Распределение объектов по категориям'), ('volume_dynamics','Объём по категориям, МБ'), ('toxicity_components','Составляющие токсичности'), ('history','Динамика EDID'), ('age','Возраст данных')] %}
+  <figure class="chart-cell">
+    <figcaption>{{ title }}</figcaption>
+    <img src="{{ url_for('static', filename='charts/' + charts[name]) }}" alt="{{ title }}">
+  </figure>
+  {% endfor %}
+</div>
+{% endblock %}

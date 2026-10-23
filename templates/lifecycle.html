@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Жизненный цикл данных{% endblock %}
+{% block content %}
+<h1 class="page-title">Управление жизненным циклом данных (retention)</h1>
+<p class="subtitle">Правила хранения по категориям, автоматический перевод в архив или безопасное удаление по истечении срока.</p>
+
+<div class="panel">
+  <h2>Правила хранения</h2>
+  <table>
+    <tr><th>Категория</th><th>Срок хранения (дней)</th><th>Действие по истечении</th><th>Активно</th><th></th></tr>
+    {% for r in rules %}
+    <tr>
+      <form method="post" action="{{ url_for('data.update_rule', rid=r.id) }}">
+        <td><span class="pill">{{ r.category }}</span></td>
+        <td><input name="retention_days" type="number" value="{{ r.retention_days }}" style="width:100px"></td>
+        <td>
+          <select name="action">
+            <option value="archive" {% if r.action=='archive' %}selected{% endif %}>В архив</option>
+            <option value="delete" {% if r.action=='delete' %}selected{% endif %}>Удаление</option>
+          </select>
+        </td>
+        <td><input type="checkbox" name="active" {% if r.active %}checked{% endif %}></td>
+        <td><button class="btn btn-sm" type="submit">Сохранить</button></td>
+      </form>
+    </tr>
+    {% endfor %}
+  </table>
+  <div style="margin-top:14px">
+    <form method="post" action="{{ url_for('data.apply_lifecycle') }}"
+          onsubmit="return confirm('Применить правила к текущим объектам? Превысившие срок будут переведены в архив или в статус «на удаление».')">
+      <button class="btn btn-green" type="submit">Применить правила к данным</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

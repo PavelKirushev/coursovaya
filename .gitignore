@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+instance/
+*.db
+*.sqlite3
+.DS_Store
+data/
+media_archive/
+static/charts/

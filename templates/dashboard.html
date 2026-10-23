@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Дашборд{% endblock %}
+{% block content %}
+<div class="edid-hero">
+  <div class="cap">Интегральный индекс экологичности данных (EDID)</div>
+  <div class="big">{{ metrics.edid }} из 100</div>
+  <div class="progress" style="max-width:420px;margin-top:10px"><div style="width:{{ metrics.edid }}%"></div></div>
+  <div class="cap">Токсичность системы: {{ metrics.toxicity }}%</div>
+</div>
+
+<div class="grid cols-4">
+  <div class="panel stat"><div class="value">{{ metrics.volume_human }}</div><div class="label">Общий объём архива</div></div>
+  <div class="panel stat"><div class="value">{{ metrics.duplicated_groups }}</div><div class="label">Групп дубликатов</div></div>
+  <div class="panel stat"><div class="value">{{ metrics.dark_count }}</div><div class="label">«Тёмных» данных</div></div>
+  <div class="panel stat"><div class="value">{{ metrics.compressibility.reduction_pct }}%</div><div class="label">Потенциал сжатия</div></div>
+</div>
+
+<div class="grid cols-2">
+  <div class="panel">
+    <h2>Задачи для медиаархива</h2>
+    {% if metrics.by_category %}
+    <table>
+      <tr><th>Категория</th><th>Объектов</th><th>Объём</th></tr>
+      {% for cat in metrics.count_by_category %}
+      <tr><td class="pill">{{ cat }}</td><td>{{ metrics.count_by_category[cat] }}</td><td>{{ ((metrics.by_category[cat] or 0)/1024**2)|round(1) }} МБ</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<div class="empty">Данных пока нет.</div>{% endif %}
+  </div>
+  <div class="panel">
+    <h2>Рекомендации по повышению индекса</h2>
+    {% if recs %}
+    <ul style="line-height:1.7">
+      {% for r in recs %}
+      <li>{{ r.text }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}<div class="empty">Система в устойчивом состоянии.</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

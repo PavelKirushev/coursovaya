@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Медиаархив ТРК{% endblock %} · Экология данных</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🎬</span>
+    <div>
+      <div class="brand-title">Медиаархив телерадиокомпании</div>
+      <div class="brand-sub">Выбор алгоритма сжатия · Экология данных</div>
+    </div>
+  </div>
+  {% if current_user %}
+  <nav class="nav">
+    <a href="{{ url_for('main.dashboard') }}">Дашборд</a>
+    <a href="{{ url_for('data.catalog') }}">Каталог</a>
+    {% if current_user.role in ['steward','admin','owner','auditor'] %}
+    <a href="{{ url_for('analysis.benchmark') }}">Сжатие</a>
+    <a href="{{ url_for('analysis.metrics_page') }}">Метрики</a>
+    <a href="{{ url_for('analysis.visualization') }}">Аналитика</a>
+    {% endif %}
+    {% if current_user.role in ['steward','admin'] %}
+    <a href="{{ url_for('data.redundancy') }}">Избыточность</a>
+    <a href="{{ url_for('data.lifecycle') }}">ЖЦ данных</a>
+    {% endif %}
+    {% if current_user.role in ['admin','steward'] %}
+    <a href="{{ url_for('admin.cost_page') }}">Стоимость</a>
+    <a href="{{ url_for('admin.scan_page') }}">Источники</a>
+    {% endif %}
+    {% if current_user.role == 'admin' %}
+    <a href="{{ url_for('admin.backup_page') }}">Резервные копии</a>
+    <a href="{{ url_for('admin.users_page') }}">Пользователи</a>
+    {% endif %}
+    {% if current_user.role in ['auditor','admin'] %}
+    <a href="{{ url_for('admin.audit_page') }}">Журнал</a>
+    {% endif %}
+    <a href="{{ url_for('main.about') }}">Об авторе</a>
+  </nav>
+  <div class="userbox">
+    <span class="role-badge role-{{ current_user.role }}">{{ current_user.username }}</span>
+    <a class="btn btn-sm" href="{{ url_for('auth.logout') }}">Выход</a>
+  </div>
+  {% endif %}
+</header>
+
+<main class="content">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flashes">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  Курсовая работа · «Экология данных» · Система выбора алгоритма сжатия для медиаархива ТРК
+</footer>
+</body>
+</html>

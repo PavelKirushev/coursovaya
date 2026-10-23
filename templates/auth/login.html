@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="panel auth-card">
+    <h1>Вход в систему</h1>
+    <p class="subtitle">Система выбора алгоритма сжатия для медиаархива ТРК</p>
+    <form class="form" method="post">
+      <p><label>Имя пользователя</label><input name="username" required autofocus></p>
+      <p><label>Пароль</label><input type="password" name="password" required></p>
+      <p><button class="btn" type="submit">Войти</button></p>
+    </form>
+    <p style="font-size:13px;color:var(--muted)">
+      Нет учётной записи? <a href="{{ url_for('auth.register') }}">Зарегистрироваться</a>
+    </p>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <strong>Демо-учётные записи:</strong>
+    <div style="font-size:13px;color:var(--muted);margin-top:6px">
+      admin / admin123 · steward / steward123 · owner / owner123 · auditor / auditor123
+    </div>
+  </div>
+</div>
+{% endblock %}

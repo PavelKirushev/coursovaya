@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Пользователи{% endblock %}
+{% block content %}
+<h1 class="page-title">Управление пользователями и ролями</h1>
+<p class="subtitle">Изменение ролей и удаление учётных записей доступно только администратору.</p>
+
+<div class="panel">
+<table>
+  <tr><th>Имя пользователя</th><th>ФИО</th><th>Email</th><th>Роль</th><th>Создан</th><th></th></tr>
+  {% for u in users %}
+  <tr>
+    <td>{{ u.username }}</td><td>{{ u.full_name }}</td><td>{{ u.email or '—' }}</td>
+    <td>
+      <form method="post" action="{{ url_for('admin.change_role', uid=u.id) }}" style="display:flex;gap:6px;align-items:center">
+        <select name="role">
+          <option value="owner" {% if u.role=='owner' %}selected{% endif %}>Владелец</option>
+          <option value="steward" {% if u.role=='steward' %}selected{% endif %}>Дата-стюард</option>
+          <option value="admin" {% if u.role=='admin' %}selected{% endif %}>Администратор</option>
+          <option value="auditor" {% if u.role=='auditor' %}selected{% endif %}>Аудитор</option>
+        </select>
+        <button class="btn btn-sm" type="submit">Сменить</button>
+      </form>
+    </td>
+    <td>{{ u.created_at.strftime('%d.%m.%Y') if u.created_at else '' }}</td>
+    <td>
+      {% if u.id != current_user.id %}
+      <form method="post" action="{{ url_for('admin.delete_user', uid=u.id) }}" onsubmit="return confirm('Удалить пользователя?')">
+        <button class="btn btn-sm btn-danger" type="submit">Удалить</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

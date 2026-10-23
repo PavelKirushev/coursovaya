@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Каталог данных{% endblock %}
+{% block content %}
+<h1 class="page-title">Каталог данных медиаархива</h1>
+<p class="subtitle">Все зарегистрированные объекты. Поиск, фильтрация, сортировка, редактирование.</p>
+
+<div class="filter-bar">
+  <form method="get" class="filter-bar" style="margin:0">
+    <input name="q" placeholder="Поиск по названию / типу / коду / хешу" value="{{ search }}">
+    <select name="category">
+      <option value="">Все категории</option>
+      {% for c in categories %}
+      <option value="{{ c }}" {% if category==c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">Все статусы</option>
+      <option value="active" {% if status=='active' %}selected{% endif %}>Активные</option>
+      <option value="archived" {% if status=='archived' %}selected{% endif %}>В архиве</option>
+      <option value="pending_delete" {% if status=='pending_delete' %}selected{% endif %}>На удаление</option>
+      <option value="deleted" {% if status=='deleted' %}selected{% endif %}>Удалённые</option>
+    </select>
+    <button class="btn" type="submit">Применить</button>
+    <a class="btn btn-ghost" href="{{ url_for('data.catalog') }}">Сбросить</a>
+    {% if current_user.role in ['owner','steward','admin'] %}
+    <a class="btn btn-green" style="margin-left:auto" href="{{ url_for('data.create_object') }}">+ Добавить объект</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="panel" style="padding:6px">
+<table>
+  <tr>
+    <th><a href="{{ url_for('data.catalog', sort='name', order='desc' if sort=='name' and order=='asc' else 'asc', q=search, category=category) }}">Название</a></th>
+    <th>Категория</th>
+    <th>Тип</th>
+    <th><a href="{{ url_for('data.catalog', sort='size', order='desc' if sort=='size' and order=='asc' else 'asc', q=search, category=category) }}">Объём</a></th>
+    <th>Владелец</th>
+    <th><a href="{{ url_for('data.catalog', sort='created', order='desc' if sort=='created' and order=='asc' else 'asc', q=search, category=category) }}">Создан</a></th>
+    <th>Статус</th>
+    <th class="center">Действия</th>
+  </tr>
+  {% for o in objects %}
+  <tr>
+    <td>{{ o.name }}</td>
+    <td><span class="pill">{{ o.category }}</span></td>
+    <td>{{ o.file_type }}{% if o.codec %} <small>({{ o.codec }})</small>{% endif %}</td>
+    <td>{{ human_size(o.size_bytes) }}</td>
+    <td>{{ o.owner.full_name if o.owner else '—' }}</td>
+    <td>{{ o.created_date.strftime('%d.%m.%Y') if o.created_date else '' }}</td>
+    <td>
+      {% set s = o.status %}
+      <span class="badge badge-{{ s }}">
+        {% if s=='active' %}Активен{% elif s=='archived' %}Архив{% elif s=='pending_delete' %}На удаление{% else %}Удалён{% endif %}
+      </span>
+    </td>
+    <td class="center">
+      <div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn-sm btn-ghost" href="{{ url_for('analysis.benchmark_file', oid=o.id) }}">Сжатие</a>
+        {% if current_user.role in ['owner','steward','admin'] %}
+          <a class="btn btn-sm" href="{{ url_for('data.edit_object', oid=o.id) }}">Изменить</a>
+          {% if current_user.role in ['steward','admin'] and o.status=='active' %}
+            <form method="post" action="{{ url_for('data.archive_object', oid=o.id) }}" style="margin:0"><button class="btn btn-sm btn-ghost" type="submit">В архив</button></form>
+          {% endif %}
+          {% if current_user.role in ['owner','steward','admin'] and o.status=='active' %}
+            <form method="post" action="{{ url_for('data.request_delete', oid=o.id) }}" style="margin:0"><button class="btn btn-sm btn-accent" type="submit">Запрос удал.</button></form>
+          {% endif %}
+          {% if current_user.role=='admin' and o.status=='pending_delete' %}
+            <form method="post" action="{{ url_for('data.confirm_delete', oid=o.id) }}" style="margin:0"><button class="btn btn-sm btn-danger" type="submit">Подтвердить удал.</button></form>
+          {% endif %}
+          <form method="post" action="{{ url_for('data.delete_object', oid=o.id) }}" style="margin:0" onsubmit="return confirm('Удалить объект безвозвратно?')"><button class="btn btn-sm btn-danger" type="submit">Удалить</button></form>
+        {% endif %}
+      </div>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8" class="empty">По запросу объектов не найдено.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Сжатие: {{ obj.name }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('data.catalog') }}">← Каталог</a>
+<h1 class="page-title">Выбор алгоритма сжатия: {{ obj.name }}</h1>
+<p class="subtitle">Категория: {{ obj.category }} · {{ human_size(obj.size_bytes) }}</p>
+
+{% if rec %}
+<div class="edid-hero" style="background:linear-gradient(120deg,#1e5a3e,#2f7d4f)">
+  <div class="cap">Рекомендуемый алгоритм</div>
+  <div class="big">{{ rec.algorithm }}</div>
+  <div class="cap">Коэффициент сжатия {{ rec.ratio }} · сокращение {{ rec.reduction_pct }}%
+    · скор {{ rec.score }} · энергия {{ rec.energy_kwh }} кВт·ч</div>
+</div>
+{% endif %}
+
+<div class="panel">
+  <h2>Результаты бенчмарка</h2>
+  <table class="metric-table">
+    <tr><th>#</th><th>Алгоритм</th><th>Исх., байт</th><th>Сжато</th><th>Коэфф.</th><th>Сокращение</th>
+        <th>Время сж., с</th><th>Время расп., с</th><th>Энергия, кВт·ч</th><th>Скор</th><th>Целостность</th></tr>
+    {% for row in results %}
+    <tr {% if row.rank==1 %}style="background:#f0f7f2"{% endif %}>
+      <td>{{ row.rank }}</td><td><strong>{{ row.algorithm }}</strong></td>
+      <td>{{ row.original_size }}</td><td>{{ row.compressed_size }}</td>
+      <td>{{ row.ratio }}</td><td>{{ row.reduction_pct }}%</td>
+      <td>{{ row.compress_sec }}</td><td>{{ row.decompress_sec }}</td>
+      <td>{{ row.energy_kwh }}</td><td><b>{{ row.score }}</b></td>
+      <td>{% if row.restored_ok %}✅{% else %}❌{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+{% if rec and current_user.role in ['steward','admin'] %}
+<div class="panel">
+  <h2>Применение алгоритма</h2>
+  <form method="post" action="{{ url_for('analysis.apply_compression', oid=obj.id) }}"
+        onsubmit="return confirm('Применить рекомендуемый алгоритм и сохранить результат?')">
+    <button class="btn btn-green" type="submit">Применить {{ rec.algorithm }} к объекту</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

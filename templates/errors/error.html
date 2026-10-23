@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="error-page">
+  <div class="error-code">{{ code }}</div>
+  <h1>{{ title }}</h1>
+  <p style="color:var(--muted)">{{ message }}</p>
+  <a class="btn" href="{{ url_for('main.dashboard') if current_user else url_for('auth.login') }}">На главную</a>
+</div>
+{% endblock %}

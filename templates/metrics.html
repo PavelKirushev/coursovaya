@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Метрики экологичности{% endblock %}
+{% block content %}
+<h1 class="page-title">Оценка экологичности (токсичности) данных</h1>
+<p class="subtitle">Интегральный индекс экологичности данных и его составляющие (по В.Г. Абашину).</p>
+
+<div class="edid-hero">
+  <div class="cap">Интегральный индекс экологичности (EDID)</div>
+  <div class="big">{{ metrics.edid }} из 100</div>
+  <div class="progress" style="max-width:420px;margin-top:10px"><div style="width:{{ metrics.edid }}%"></div></div>
+  <div class="cap">Токсичность: {{ metrics.toxicity }}%</div>
+</div>
+
+<div class="grid cols-2">
+  <div class="panel">
+    <h2>Составляющие токсичности</h2>
+    <table>
+      <tr><th>Составляющая</th><th>Уровень</th><th>Вес</th></tr>
+      <tr><td>Избыточность (дубликаты)</td><td>{{ metrics.components.dupl }}%</td><td>0.25</td></tr>
+      <tr><td>Неактуальность («тёмные» данные)</td><td>{{ metrics.components.dark }}%</td><td>0.30</td></tr>
+      <tr><td>Возраст данных</td><td>{{ metrics.components.age }}%</td><td>0.15</td></tr>
+      <tr><td>Качество метаданных</td><td>{{ metrics.components.qual }}%</td><td>0.15</td></tr>
+      <tr><td>Неэффективность хранения (без сжатия)</td><td>{{ metrics.components.eff }}%</td><td>0.15</td></tr>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>Метрики</h2>
+    <table class="metric-table">
+      <tr><th>Показатель</th><th>Значение</th></tr>
+      <tr><td>Общий объём</td><td>{{ metrics.volume_human }}</td></tr>
+      <tr><td>Групп дубликатов</td><td>{{ metrics.duplicated_groups }}</td></tr>
+      <tr><td>Избыточный объём (дубликаты)</td><td>{{ metrics.duplicated_wasted_human }}</td></tr>
+      <tr><td>«Тёмных» объектов</td><td>{{ metrics.dark_count }}</td></tr>
+      <tr><td>«Тёмный» объём</td><td>{{ metrics.dark_volume_human }}</td></tr>
+      <tr><td>Средний возраст</td><td>{{ metrics.age.avg }} дн.</td></tr>
+      <tr><td>Максимальный возраст</td><td>{{ metrics.age.max }} дн.</td></tr>
+      <tr><td>Неполных записей</td><td>{{ metrics.quality.incomplete }} из {{ metrics.quality.total }} ({{ metrics.quality.pct }}%)</td></tr>
+      <tr><td>Коэффициент сжимаемости</td><td>{{ metrics.compressibility.ratio }} (сокращение {{ metrics.compressibility.reduction_pct }}%)</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Практические рекомендации</h2>
+  {% if recs %}
+  <ul style="line-height:1.7">
+    {% for r in recs %}
+    <li>{{ r.text }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}<div class="empty">Рекомендации отсутствуют.</div>{% endif %}
+</div>
+{% endblock %}

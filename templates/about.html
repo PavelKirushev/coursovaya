@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Об авторе{% endblock %}
+{% block content %}
+<h1 class="page-title">Об авторе</h1>
+<div class="panel" style="max-width:720px">
+  <table class="metric-table">
+    <tr><th>ФИО</th><td>Студент группы</td></tr>
+    <tr><th>Учебное заведение</th><td>Учебное заведение</td></tr>
+    <tr><th>Группа</th><td>Группа</td></tr>
+    <tr><th>Контактные данные</th><td>student@example.com</td></tr>
+    <tr><th>Дисциплина</th><td>«Экология данных»</td></tr>
+    <tr><th>Тема работы</th><td>Система выбора алгоритма сжатия для медиаархива телерадиокомпании</td></tr>
+    <tr><th>Дата начала работ</th><td>{{ started }}</td></tr>
+    <tr><th>Дата завершения работ</th><td>{{ finished }}</td></tr>
+  </table>
+</div>
+
+<div class="panel">
+  <h2>Опыт работы с технологиями проекта</h2>
+  <p style="line-height:1.7;color:var(--ink)">
+    В рамках курсовой работы освоены и применены следующие технологии:
+    <strong>Python 3</strong> (язык реализации), веб-фреймворк <strong>Flask</strong>,
+    реляционная БД <strong>SQLite</strong> и ORM <strong>SQLAlchemy</strong>,
+    нереляционное документное хранилище <strong>TinyDB</strong> (аналог MongoDB/Redis)
+    для хранения результатов бенчмарков и срезов метрик, библиотека <strong>matplotlib</strong>
+    для построения диаграмм, шаблоны <strong>Jinja2</strong> и <strong>HTML/CSS</strong>
+    для пользовательского интерфейса, а также система контроля версий <strong>Git</strong>.
+  </p>
+  <p style="line-height:1.7;color:var(--ink)">
+    Реализованы подсистемы аутентификации и авторизации с разграничением ролей,
+    инвентаризации медиаархива, сравнительного бенчмарка алгоритмов сжатия,
+    расчёта метрик экологичности данных, контроля жизненного цикла (retention),
+    резервного копирования и восстановления.
+  </p>
+</div>
+{% endblock %}

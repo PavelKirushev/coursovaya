@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Регистрация{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="panel auth-card">
+    <h1>Регистрация</h1>
+    <form class="form" method="post">
+      <p><label>Имя пользователя</label><input name="username" required></p>
+      <p><label>ФИО</label><input name="full_name" required></p>
+      <p><label>Email</label><input name="email" type="email"></p>
+      <p><label>Роль</label>
+        <select name="role">
+          <option value="owner">Владелец данных</option>
+          <option value="steward">Дата-стюард</option>
+          <option value="auditor">Аудитор</option>
+        </select>
+      </p>
+      <p><label>Пароль</label><input type="password" name="password" required></p>
+      <p><label>Подтверждение пароля</label><input type="password" name="confirm" required></p>
+      <p><button class="btn" type="submit">Создать учётную запись</button></p>
+    </form>
+    <p style="font-size:13px;color:var(--muted)">
+      Уже есть аккаунт? <a href="{{ url_for('auth.login') }}">Войти</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Избыточность данных{% endblock %}
+{% block content %}
+<h1 class="page-title">Обнаружение избыточности данных</h1>
+<p class="subtitle">Полные дубликаты (по контрольной сумме SHA-256) и «тёмные» данные (без обращений за 365 дней).</p>
+
+<div class="grid cols-2">
+  <div class="panel">
+    <h2>Полные дубликаты ({{ wasted_human }})</h2>
+    {% if dup_groups %}
+      {% for checksum, items in dup_groups.items() %}
+      <div style="border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:10px">
+        <div style="font-size:12px;color:var(--muted)">SHA-256: <code>{{ checksum[:24] }}…</code> · {{ items|length }} копии</div>
+        {% for it in items %}
+        <div style="font-size:14px">{{ it.name }} · {{ human_size(it.size_bytes) }} · {{ it.owner.full_name if it.owner else '—' }}</div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    {% else %}<div class="empty">Дубликатов не обнаружено.</div>{% endif %}
+  </div>
+  <div class="panel">
+    <h2>«Тёмные» данные ({{ dark_vol_human }})</h2>
+    <p style="color:var(--muted);font-size:13px">Объекты, к которым не было обращений за последние 365 дней — кандидаты на архивирование/удаление.</p>
+    {% if dark_rows %}
+    <table>
+      <tr><th>Название</th><th>Объём</th><th>Последнее обращение</th></tr>
+      {% for o in dark_rows %}
+      <tr><td>{{ o.name }}</td><td>{{ human_size(o.size_bytes) }}</td><td>{{ o.accessed_date.strftime('%d.%m.%Y') if o.accessed_date else '' }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<div class="empty">«Тёмных» данных нет.</div>{% endif %}
+  </div>
+</div>
+{% endblock %}
