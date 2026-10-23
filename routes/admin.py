@@ -172,3 +172,50 @@ def scan_reset():
 def audit_page():
     logs = AuditLog.query.order_by(AuditLog.created_at.desc()).limit(300).all()
     return render_template("audit.html", logs=logs)
+
+
+@bp.route("/reports")
+@require_role("auditor", "admin")
+def reports_page():
+    from metrics import aggregate_metrics, recommendations, human_size
+    metrics = aggregate_metrics(dark_days=365)
+    recs = recommendations(metrics)
+    return render_template("reports.html", metrics=metrics, recs=recs,
+                           human_size=human_size)
+
+
+@bp.route("/reports/export")
+@require_role("auditor", "admin")
+def reports_export():
+    """Выгрузка отчёта об экологичности данных в CSV."""
+    import csv
+    import io
+    from flask import Response
+    from metrics import aggregate_metrics, history
+    from norel import table
+
+    metrics = aggregate_metrics(dark_days=365)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["Показатель", "Значение"])
+    w.writerow(["EDID (%)", metrics["edid"]])
+    w.writerow(["Токсичность (%)", metrics["toxicity"]])
+    w.writerow(["Общий объём (байт)", metrics["volume"]])
+    w.writerow(["Групп дубликатов", metrics["duplicated_groups"]])
+    w.writerow(["Избыточный объём (байт)", metrics["duplicated_wasted"]])
+    w.writerow(["Тёмных объектов", metrics["dark_count"]])
+    w.writerow(["Тёмный объём (байт)", metrics["dark_volume"]])
+    w.writerow(["Средний возраст (дн)", metrics["age"]["avg"]])
+    w.writerow(["Максимальный возраст (дн)", metrics["age"]["max"]])
+    w.writerow(["Коэффициент сжимаемости", metrics["compressibility"]["ratio"]])
+    for k, v in metrics["components"].items():
+        w.writerow([f"Токсичность: {k} (%)", v])
+    w.writerow([])
+    w.writerow(["Время", "EDID (%)"])
+    for h in sorted(history(), key=lambda d: d.get("timestamp", 0)):
+        w.writerow([h.get("iso"), h.get("edid")])
+
+    payload = "\ufeff" + buf.getvalue()
+    return Response(payload, mimetype="text/csv; charset=utf-8",
+                    headers={"Content-Disposition":
+                             "attachment; filename=ecology_report.csv"})

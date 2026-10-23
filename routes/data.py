@@ -210,6 +210,29 @@ def redundancy():
                            dark_vol_human=human_size(dark_vol), human_size=human_size)
 
 
+@bp.route("/redundancy/confirm/<checksum>", methods=["POST"])
+@require_role("steward", "admin")
+def confirm_duplicate(checksum):
+    items = MediaObject.query.filter_by(checksum=checksum,
+                                        status=STATUS_ACTIVE).all()
+    if len(items) < 2:
+        flash("Группа дубликатов не найдена.", "warning")
+        return redirect(url_for("data.redundancy"))
+    keeper = items[0]
+    archived = 0
+    for it in items[1:]:
+        it.status = STATUS_ARCHIVED
+        it.modified_date = utcnow()
+        archived += 1
+    db.session.commit()
+    audit("confirm_duplicate", "MediaObject", keeper.id,
+          f"Подтверждены дубликаты (SHA-256 {checksum[:16]}…): {archived} копий в архив, "
+          f"эталон — {keeper.name}")
+    flash(f"Подтверждено: {archived} дубликатов переведены в архив. Эталон: {keeper.name}.",
+          "success")
+    return redirect(url_for("data.redundancy"))
+
+
 @bp.route("/lifecycle")
 @require_role("steward", "admin")
 def lifecycle():

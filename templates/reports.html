@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Отчёты об экологичности{% endblock %}
+{% block content %}
+<h1 class="page-title">Отчёты об экологичности данных</h1>
+<p class="subtitle">Формирование и выгрузка отчётов (доступно аудитору и администратору). Аудитор не изменяет данные.</p>
+
+<div class="panel">
+  <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px">
+    <a class="btn btn-green" href="{{ url_for('admin.reports_export') }}">Скачать отчёт (CSV)</a>
+  </div>
+  <h2>Сводка</h2>
+  <table class="metric-table">
+    <tr><th>Показатель</th><th>Значение</th></tr>
+    <tr><td>Интегральный индекс экологичности (EDID)</td><td>{{ metrics.edid }} из 100</td></tr>
+    <tr><td>Токсичность системы</td><td>{{ metrics.toxicity }}%</td></tr>
+    <tr><td>Общий объём архива</td><td>{{ metrics.volume_human }}</td></tr>
+    <tr><td>Групп дубликатов / избыточный объём</td><td>{{ metrics.duplicated_groups }} / {{ metrics.duplicated_wasted_human }}</td></tr>
+    <tr><td>«Тёмных» данных</td><td>{{ metrics.dark_count }} объектов · {{ metrics.dark_volume_human }}</td></tr>
+    <tr><td>Средний / макс. возраст</td><td>{{ metrics.age.avg }} / {{ metrics.age.max }} дн.</td></tr>
+    <tr><td>Коэффициент сжимаемости</td><td>{{ metrics.compressibility.ratio }}</td></tr>
+  </table>
+</div>
+
+<div class="panel">
+  <h2>Рекомендации</h2>
+  {% if recs %}
+  <ol style="line-height:1.7">
+    {% for r in recs %}<li>{{ r.text }}</li>{% endfor %}
+  </ol>
+  {% else %}<div class="empty">Рекомендаций нет.</div>{% endif %}
+</div>
+{% endblock %}

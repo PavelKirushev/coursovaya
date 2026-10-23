@@ -145,5 +145,33 @@ client.post("/login", data={"username": "owner", "password": "owner123"})
 r = client.get("/catalog")
 check("owner catalog 200", r.status_code == 200)
 
+# 23. Отчёты аудитора + CSV-выгрузка
+client.post("/logout")
+client.post("/login", data={"username": "auditor", "password": "auditor123"})
+r = client.get("/reports")
+check("reports 200", r.status_code == 200)
+r = client.get("/reports/export")
+check("reports export csv", r.status_code == 200 and r.content_type.startswith("text/csv"))
+
+# 24. Создание дубликата и подтверждение (steward)
+from models import MediaObject, STATUS_ACTIVE
+with app.app_context():
+    base = MediaObject.query.filter(MediaObject.path.isnot(None)).first()
+    d = MediaObject(name="dup_of_" + base.name, category=base.category,
+                    file_type=base.file_type, size_bytes=base.size_bytes,
+                    checksum=base.checksum, path=base.path,
+                    owner_id=base.owner_id, status=STATUS_ACTIVE,
+                    created_date=base.created_date, modified_date=base.modified_date,
+                    accessed_date=base.accessed_date)
+    import __init__
+    from extensions import db as _db
+    _db.session.add(d)
+    _db.session.commit()
+    target_checksum = base.checksum
+client.post("/logout")
+client.post("/login", data={"username": "steward", "password": "steward123"})
+r = client.post(f"/redundancy/confirm/{target_checksum}", follow_redirects=True)
+check("confirm duplicate", r.status_code == 200)
+
 print(f"\nИтог: PASS={PASS} FAIL={FAIL}")
 sys.exit(1 if FAIL else 0)

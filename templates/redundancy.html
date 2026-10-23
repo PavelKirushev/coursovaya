@@ -14,6 +14,13 @@
         {% for it in items %}
         <div style="font-size:14px">{{ it.name }} · {{ human_size(it.size_bytes) }} · {{ it.owner.full_name if it.owner else '—' }}</div>
         {% endfor %}
+        {% if current_user.role in ['steward','admin'] %}
+        <form method="post" action="{{ url_for('data.confirm_duplicate', checksum=checksum) }}"
+              style="margin-top:8px"
+              onsubmit="return confirm('Подтвердить дубликаты: оставить эталон, остальные — в архив?')">
+          <button class="btn btn-sm btn-green" type="submit">Подтвердить дубликаты</button>
+        </form>
+        {% endif %}
       </div>
       {% endfor %}
     {% else %}<div class="empty">Дубликатов не обнаружено.</div>{% endif %}
